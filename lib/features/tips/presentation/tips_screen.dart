@@ -36,26 +36,49 @@ class TipCategory {
 }
 
 // ─────────────────────────────────────────────────────────────
-//  DESIGN TOKENS
+//  DESIGN TOKENS  (classic almanac: parchment, ink, brass)
 // ─────────────────────────────────────────────────────────────
 
 class _Palette {
-  static const paddy = Color(0xFF14342A); // deep field green
-  static const leaf = Color(0xFF2F7D4F); // fresh leaf
-  static const sprout = Color(0xFF9BD67A); // young shoot
-  static const harvest = Color(0xFFF2B93B); // ripe-grain gold
+  static const forest = Color(0xFF2B4430); // masthead green
+  static const brass = Color(0xFFB08A3E); // antique gold
+  static const brassLight = Color(0xFFD9B968);
+  static const leafDark = Color(0xFF3F6B49); // legible green on dark
 
-  static const lightBg = Color(0xFFF1F5F1);
-  static const lightCard = Colors.white;
-  static const lightInk = Color(0xFF14211B);
+  static const lightBg = Color(0xFFF5EFE2); // parchment
+  static const lightCard = Color(0xFFFCF8EF); // paper
+  static const lightInk = Color(0xFF2A2118); // warm black
 
-  static const darkBg = Color(0xFF0E1512);
-  static const darkCard = Color(0xFF17211C);
-  static const darkInk = Color(0xFFE6EEE8);
+  static const darkBg = Color(0xFF14110D);
+  static const darkCard = Color(0xFF1D1912);
+  static const darkInk = Color(0xFFEDE4D3);
 }
 
 Color _tint(Color c, double opacity) =>
     c.withAlpha((opacity.clamp(0.0, 1.0) * 255).round());
+
+/// Serif text style helper for the classic look.
+TextStyle _serif({
+  required Color color,
+  required double size,
+  FontWeight weight = FontWeight.w400,
+  bool italic = false,
+  double? height,
+  double spacing = 0,
+}) {
+  return TextStyle(
+    fontFamily: 'Georgia',
+    fontFamilyFallback: const ['Times New Roman', 'serif'],
+    color: color,
+    fontSize: size,
+    fontWeight: weight,
+    fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+    height: height,
+    letterSpacing: spacing,
+  );
+}
+
+const _romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
 // ─────────────────────────────────────────────────────────────
 //  SCREEN
@@ -64,7 +87,6 @@ Color _tint(Color c, double opacity) =>
 class TipsScreen extends StatefulWidget {
   const TipsScreen({super.key});
 
-  // ✅ Crop filter chips
   static const String cropAll = "All Crops";
   static const List<String> crops = [
     cropAll,
@@ -80,8 +102,8 @@ class TipsScreen extends StatefulWidget {
   static const List<TipCategory> categories = [
     TipCategory(
       name: "Irrigation Tips",
-      icon: Icons.water_drop_rounded,
-      color: Color(0xFF1E88E5),
+      icon: Icons.water_drop_outlined,
+      color: Color(0xFF3E6A8A),
       tips: [
         TipItem(
           title: "Water at the right time",
@@ -107,8 +129,6 @@ class TipsScreen extends StatefulWidget {
               "Drip saves water; furrow reduces leaf wetness and disease risk.",
           icon: Icons.tune_rounded,
         ),
-
-        // Crop-specific irrigation examples
         TipItem(
           title: "Tomato: keep moisture steady",
           description:
@@ -127,8 +147,8 @@ class TipsScreen extends StatefulWidget {
     ),
     TipCategory(
       name: "Pest & Disease Monitoring",
-      icon: Icons.bug_report_rounded,
-      color: Color(0xFFFF6D00),
+      icon: Icons.bug_report_outlined,
+      color: Color(0xFF9A5B2E),
       tips: [
         TipItem(
           title: "Inspect leaves regularly",
@@ -154,8 +174,6 @@ class TipsScreen extends StatefulWidget {
               "Weeds and leftover crop debris often host pests and diseases.",
           icon: Icons.cleaning_services_rounded,
         ),
-
-        // Crop-specific pest/disease examples
         TipItem(
           title: "Tomato: watch for blight early",
           description:
@@ -174,8 +192,8 @@ class TipsScreen extends StatefulWidget {
     ),
     TipCategory(
       name: "Fertilizer & Soil Basics",
-      icon: Icons.eco_rounded,
-      color: Color(0xFF2E7D32),
+      icon: Icons.eco_outlined,
+      color: Color(0xFF4F6B3A),
       tips: [
         TipItem(
           title: "Use compost/organic matter",
@@ -201,8 +219,6 @@ class TipsScreen extends StatefulWidget {
               "Light irrigation after applying fertilizer helps nutrient uptake (avoid heavy flooding).",
           icon: Icons.opacity_rounded,
         ),
-
-        // Crop-specific fertilizer examples
         TipItem(
           title: "Tomato: calcium helps fruit quality",
           description:
@@ -237,10 +253,7 @@ class _TipsScreenState extends State<TipsScreen> {
 
   String _query = "";
   int _filter = _filterAll;
-
-  // ✅ Crop filter state
   String _crop = TipsScreen.cropAll;
-
   int _shuffle = 0;
 
   @override
@@ -262,7 +275,7 @@ class _TipsScreenState extends State<TipsScreen> {
 
   bool _matchesCrop(TipItem t) {
     if (_crop == TipsScreen.cropAll) return true;
-    if (t.crops.isEmpty) return true; // general tip
+    if (t.crops.isEmpty) return true;
     return t.crops.contains(_crop);
   }
 
@@ -276,11 +289,16 @@ class _TipsScreenState extends State<TipsScreen> {
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          backgroundColor: _Palette.paddy,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          backgroundColor: _Palette.forest,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(3),
+            side: const BorderSide(color: _Palette.brass),
+          ),
           duration: const Duration(seconds: 2),
-          content: const Text("Tip copied"),
+          content: Text(
+            "Tip copied",
+            style: _serif(color: Colors.white, size: 14, italic: true),
+          ),
         ),
       );
   }
@@ -288,11 +306,8 @@ class _TipsScreenState extends State<TipsScreen> {
   TipItem _tipOfTheDay() {
     final base = DateTime(2024, 1, 1);
     final days = DateTime.now().difference(base).inDays.abs();
-
-    // Tip of the day respects crop filter (crop selected হলে general + crop tips)
     final filtered = TipsScreen._allTips.where(_matchesCrop).toList();
     final list = filtered.isEmpty ? TipsScreen._allTips : filtered;
-
     return list[(days + _shuffle) % list.length];
   }
 
@@ -312,24 +327,23 @@ class _TipsScreenState extends State<TipsScreen> {
 
   String get _dateLabel {
     const m = [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
+      "January",
+      "February",
+      "March",
+      "April",
       "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec"
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
     ];
     final d = DateTime.now();
-    return "${d.day} ${m[d.month - 1]}";
+    return "${d.day} ${m[d.month - 1]} ${d.year}";
   }
 
-  /// Categories (with their matching tips) after applying chip filter + crop + search.
   List<MapEntry<TipCategory, List<TipItem>>> _visible() {
     final q = _query.trim().toLowerCase();
     final result = <MapEntry<TipCategory, List<TipItem>>>[];
@@ -341,9 +355,7 @@ class _TipsScreenState extends State<TipsScreen> {
       final tips = cat.tips.where((t) {
         if (_filter == _filterSaved && !_isSaved(t)) return false;
         if (!_matchesCrop(t)) return false;
-
         if (q.isEmpty) return true;
-
         return t.title.toLowerCase().contains(q) ||
             t.description.toLowerCase().contains(q) ||
             cat.name.toLowerCase().contains(q);
@@ -370,199 +382,217 @@ class _TipsScreenState extends State<TipsScreen> {
         physics: const BouncingScrollPhysics(),
         children: [
           _header(context),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-            child: Transform.translate(
-              offset: const Offset(0, -26),
-              child: _searchField(isDark, ink),
-            ),
-          ),
+          const SizedBox(height: 20),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: _tipOfTheDayCard(),
+            child: _searchField(isDark, ink),
           ),
           const SizedBox(height: 18),
-
-          // ✅ NEW: crop chips (Tomato/Onion click করলে বোঝা যাবে)
-          _cropChips(isDark, ink),
-          const SizedBox(height: 14),
-
-          _filterChips(isDark, ink),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: _tipOfTheDayCard(isDark, ink),
+          ),
+          const SizedBox(height: 22),
+          _sectionLabel("By crop", ink),
+          const SizedBox(height: 8),
+          _cropTabs(ink),
           const SizedBox(height: 18),
-
+          _sectionLabel("By topic", ink),
+          const SizedBox(height: 10),
+          _filterChips(isDark, ink),
+          const SizedBox(height: 22),
           if (visible.isEmpty)
             _emptyState(isDark, ink)
           else
             ...visible.map(
               (e) => Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
-                child: _categorySection(e.key, e.value, isDark, ink),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                child: _categorySection(
+                  TipsScreen.categories.indexOf(e.key),
+                  e.key,
+                  e.value,
+                  isDark,
+                  ink,
+                ),
               ),
             ),
-          const SizedBox(height: 24),
+          _ornament(ink),
+          const SizedBox(height: 28),
         ],
       ),
     );
   }
 
-  // ───────────── header ─────────────
+  // ───────────── small decorative pieces ─────────────
+
+  Widget _doubleRule(Color color) => Column(
+        children: [
+          Container(height: 1, color: color),
+          const SizedBox(height: 3),
+          Container(height: 1, color: color),
+        ],
+      );
+
+  Widget _ornament(Color ink) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 48),
+        child: Row(
+          children: [
+            Expanded(child: Container(height: 1, color: _tint(ink, 0.18))),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Text("◆",
+                  style: TextStyle(fontSize: 9, color: _Palette.brass)),
+            ),
+            Expanded(child: Container(height: 1, color: _tint(ink, 0.18))),
+          ],
+        ),
+      );
+
+  Widget _sectionLabel(String text, Color ink) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            Text(
+              text.toUpperCase(),
+              style: _serif(
+                color: _tint(ink, 0.6),
+                size: 11,
+                weight: FontWeight.w700,
+                spacing: 2.2,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Container(height: 1, color: _tint(ink, 0.12))),
+          ],
+        ),
+      );
+
+  // ───────────── header (masthead) ─────────────
 
   Widget _header(BuildContext context) {
     final top = MediaQuery.of(context).padding.top;
     final total = TipsScreen._allTips.length;
 
-    return Container(
-      padding: EdgeInsets.fromLTRB(20, top + 14, 20, 52),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [_Palette.paddy, Color(0xFF1F5A3F)],
-        ),
-        borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(34),
-          bottomRight: Radius.circular(34),
-        ),
-      ),
-      child: Stack(
-        children: [
-          Positioned(right: -50, top: -30, child: _ring(150, 0.07)),
-          Positioned(right: 20, top: 40, child: _ring(70, 0.09)),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    Widget stat(String v, String l, {bool highlight = false}) => Expanded(
+          child: Column(
             children: [
-              Row(
-                children: [
-                  if (Navigator.of(context).canPop())
-                    Padding(
-                      padding: const EdgeInsets.only(right: 10),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(20),
-                        onTap: () => Navigator.of(context).maybePop(),
-                        child: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: _tint(Colors.white, 0.12),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(Icons.arrow_back_rounded,
-                              color: Colors.white, size: 20),
-                        ),
-                      ),
-                    ),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: _tint(_Palette.sprout, 0.18),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(Icons.agriculture_rounded,
-                            size: 14, color: _Palette.sprout),
-                        SizedBox(width: 6),
-                        Text(
-                          "Smart Farm Sheba",
-                          style: TextStyle(
-                            color: _Palette.sprout,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.2,
-                          ),
-                        ),
-                      ],
-                    ),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                transitionBuilder: (c, a) =>
+                    FadeTransition(opacity: a, child: c),
+                child: Text(
+                  v,
+                  key: ValueKey(v),
+                  style: _serif(
+                    color: highlight ? _Palette.brassLight : Colors.white,
+                    size: 22,
+                    weight: FontWeight.w700,
                   ),
-                ],
+                ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 2),
               Text(
-                _greeting,
-                style: TextStyle(
-                  color: _tint(Colors.white, 0.7),
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
+                l.toUpperCase(),
+                style: _serif(
+                  color: _tint(Colors.white, 0.6),
+                  size: 10,
+                  spacing: 1.8,
                 ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                "Farming guide",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 32,
-                  height: 1.1,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.8,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                "Simple habits for healthier crops and better yield.",
-                style: TextStyle(
-                  color: _tint(Colors.white, 0.72),
-                  fontSize: 13.5,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  _stat("$total", "tips"),
-                  const SizedBox(width: 10),
-                  _stat("${TipsScreen.categories.length}", "topics"),
-                  const SizedBox(width: 10),
-                  _stat("${_saved.length}", "saved", highlight: true),
-                ],
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
+        );
 
-  Widget _ring(double size, double opacity) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: _tint(Colors.white, opacity), width: 14),
-        ),
-      );
+    Widget vline() => Container(
+          width: 1,
+          height: 30,
+          color: _tint(Colors.white, 0.2),
+        );
 
-  Widget _stat(String value, String label, {bool highlight = false}) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-      decoration: BoxDecoration(
-        color: _tint(Colors.white, 0.10),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _tint(Colors.white, 0.10)),
+      padding: EdgeInsets.fromLTRB(20, top + 14, 20, 20),
+      decoration: const BoxDecoration(
+        color: _Palette.forest,
+        border: Border(bottom: BorderSide(color: _Palette.brass, width: 3)),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
+      child: Column(
         children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
-            transitionBuilder: (child, anim) =>
-                ScaleTransition(scale: anim, child: child),
-            child: Text(
-              value,
-              key: ValueKey(value),
-              style: TextStyle(
-                color: highlight ? _Palette.harvest : Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
+          Row(
+            children: [
+              if (Navigator.of(context).canPop())
+                InkWell(
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: _tint(Colors.white, 0.4)),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                    child: const Icon(Icons.arrow_back_rounded,
+                        color: Colors.white, size: 18),
+                  ),
+                )
+              else
+                const SizedBox(width: 30),
+              Expanded(
+                child: Text(
+                  "SMART FARM SHEBA",
+                  textAlign: TextAlign.center,
+                  style: _serif(
+                    color: _Palette.brassLight,
+                    size: 11.5,
+                    weight: FontWeight.w700,
+                    spacing: 3,
+                  ),
+                ),
               ),
+              const SizedBox(width: 30),
+            ],
+          ),
+          const SizedBox(height: 14),
+          _doubleRule(_tint(_Palette.brassLight, 0.8)),
+          const SizedBox(height: 16),
+          Text(
+            "The Farming Guide",
+            textAlign: TextAlign.center,
+            style: _serif(
+              color: Colors.white,
+              size: 31,
+              weight: FontWeight.w700,
+              height: 1.1,
             ),
           ),
-          const SizedBox(width: 5),
+          const SizedBox(height: 6),
           Text(
-            label,
-            style: TextStyle(color: _tint(Colors.white, 0.7), fontSize: 12.5),
+            "Simple habits for healthier crops and better yield.",
+            textAlign: TextAlign.center,
+            style: _serif(
+              color: _tint(Colors.white, 0.75),
+              size: 13.5,
+              italic: true,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 14),
+          _doubleRule(_tint(_Palette.brassLight, 0.8)),
+          const SizedBox(height: 8),
+          Text(
+            "$_greeting  ·  $_dateLabel",
+            style: _serif(
+              color: _tint(Colors.white, 0.65),
+              size: 12,
+              italic: true,
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              stat("$total", "tips"),
+              vline(),
+              stat("${TipsScreen.categories.length}", "topics"),
+              vline(),
+              stat("${_saved.length}", "saved", highlight: true),
+            ],
           ),
         ],
       ),
@@ -575,23 +605,18 @@ class _TipsScreenState extends State<TipsScreen> {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? _Palette.darkCard : _Palette.lightCard,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: _tint(_Palette.paddy, isDark ? 0.4 : 0.14),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: _tint(ink, 0.25)),
       ),
       child: TextField(
         controller: _searchCtrl,
         onChanged: (v) => setState(() => _query = v),
-        style: TextStyle(color: ink, fontSize: 15),
+        style: _serif(color: ink, size: 15),
+        cursorColor: _Palette.brass,
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
           hintText: "Search tips, e.g. urea, drip, weeds",
-          hintStyle: TextStyle(color: _tint(ink, 0.45), fontSize: 14.5),
+          hintStyle: _serif(color: _tint(ink, 0.45), size: 14.5, italic: true),
           prefixIcon: Icon(Icons.search_rounded, color: _tint(ink, 0.55)),
           suffixIcon: _query.isEmpty
               ? null
@@ -603,34 +628,29 @@ class _TipsScreenState extends State<TipsScreen> {
                   },
                 ),
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(vertical: 16),
+          contentPadding: const EdgeInsets.symmetric(vertical: 15),
         ),
       ),
     );
   }
 
-  // ───────────── NEW: crop chips ─────────────
+  // ───────────── crop tabs (underlined text) ─────────────
 
-  Widget _cropChips(bool isDark, Color ink) {
-    final baseColor = isDark ? _Palette.darkCard : _Palette.lightCard;
-
+  Widget _cropTabs(Color ink) {
     return SizedBox(
-      height: 44,
+      height: 36,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 16),
         itemCount: TipsScreen.crops.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, __) => const SizedBox(width: 22),
         itemBuilder: (_, i) {
           final c = TipsScreen.crops[i];
           final selected = _crop == c;
 
-          final chipBg = selected ? _Palette.leaf : baseColor;
-          final textColor = selected ? Colors.white : ink;
-          final iconColor = selected ? Colors.white : _Palette.leaf;
-
           return GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: () {
               HapticFeedback.selectionClick();
               setState(() => _crop = c);
@@ -638,34 +658,23 @@ class _TipsScreenState extends State<TipsScreen> {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOut,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: chipBg,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: selected ? _Palette.leaf : _tint(ink, 0.10),
+                border: Border(
+                  bottom: BorderSide(
+                    color: selected ? _Palette.brass : Colors.transparent,
+                    width: 2,
+                  ),
                 ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    c == TipsScreen.cropAll
-                        ? Icons.filter_alt_rounded
-                        : Icons.local_florist_rounded,
-                    size: 17,
-                    color: iconColor,
-                  ),
-                  const SizedBox(width: 7),
-                  Text(
-                    c,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: textColor,
-                    ),
-                  ),
-                ],
+              child: Text(
+                c,
+                style: _serif(
+                  color: selected ? ink : _tint(ink, 0.55),
+                  size: 15,
+                  weight: selected ? FontWeight.w700 : FontWeight.w400,
+                  italic: !selected,
+                ),
               ),
             ),
           );
@@ -676,164 +685,117 @@ class _TipsScreenState extends State<TipsScreen> {
 
   // ───────────── tip of the day ─────────────
 
-  Widget _tipOfTheDayCard() {
+  Widget _tipOfTheDayCard(bool isDark, Color ink) {
     final tod = _tipOfTheDay();
     final cat = _categoryOf(tod);
     final saved = _isSaved(tod);
+    final card = isDark ? _Palette.darkCard : _Palette.lightCard;
 
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 380),
       switchInCurve: Curves.easeOutCubic,
-      transitionBuilder: (child, anim) => FadeTransition(
-        opacity: anim,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0.04, 0),
-            end: Offset.zero,
-          ).animate(anim),
-          child: child,
-        ),
-      ),
+      transitionBuilder: (child, anim) =>
+          FadeTransition(opacity: anim, child: child),
       child: Container(
         key: ValueKey("${tod.title}::$_crop"),
         width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(20, 18, 14, 14),
+        padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(
-          color: _Palette.paddy,
-          borderRadius: BorderRadius.circular(26),
-          boxShadow: [
-            BoxShadow(
-              color: _tint(_Palette.paddy, 0.35),
-              blurRadius: 24,
-              offset: const Offset(0, 12),
-            ),
-          ],
+          color: card,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: _Palette.brass, width: 1.5),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(26),
-          child: Stack(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(18, 14, 8, 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(2),
+            border: Border.all(color: _tint(_Palette.brass, 0.5)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Positioned(
-                right: -34,
-                bottom: -34,
-                child: Icon(
-                  tod.icon,
-                  size: 150,
-                  color: _tint(_Palette.sprout, 0.10),
+              Row(
+                children: [
+                  Icon(Icons.wb_sunny_outlined,
+                      size: 16, color: _Palette.brass),
+                  const SizedBox(width: 8),
+                  Text(
+                    "TIP OF THE DAY",
+                    style: _serif(
+                      color: _Palette.brass,
+                      size: 11.5,
+                      weight: FontWeight.w700,
+                      spacing: 2.2,
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: saved ? "Remove bookmark" : "Save tip",
+                    onPressed: () => _toggleSave(tod),
+                    icon: Icon(
+                      saved
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_border_rounded,
+                      color: saved ? _Palette.brass : _tint(ink, 0.5),
+                    ),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: Text(
+                  tod.title,
+                  style: _serif(
+                    color: ink,
+                    size: 21,
+                    weight: FontWeight.w700,
+                    height: 1.25,
+                  ),
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: Text(
+                  tod.description,
+                  style: _serif(
+                    color: _tint(ink, 0.78),
+                    size: 14.5,
+                    italic: true,
+                    height: 1.55,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Container(height: 1, color: _tint(ink, 0.12)),
+              Row(
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(7),
-                        decoration: BoxDecoration(
-                          color: _tint(_Palette.harvest, 0.18),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Icon(Icons.wb_sunny_rounded,
-                            size: 16, color: _Palette.harvest),
-                      ),
-                      const SizedBox(width: 10),
-                      const Text(
-                        "Tip of the day",
-                        style: TextStyle(
-                          color: _Palette.harvest,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13.5,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        _dateLabel,
-                        style: TextStyle(
-                          color: _tint(Colors.white, 0.5),
-                          fontSize: 12.5,
-                        ),
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        tooltip: saved ? "Remove bookmark" : "Save tip",
-                        onPressed: () => _toggleSave(tod),
-                        icon: Icon(
-                          saved
-                              ? Icons.bookmark_rounded
-                              : Icons.bookmark_border_rounded,
-                          color: saved
-                              ? _Palette.harvest
-                              : _tint(Colors.white, 0.75),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 40),
+                  Icon(cat.icon, size: 14, color: cat.color),
+                  const SizedBox(width: 6),
+                  Expanded(
                     child: Text(
-                      tod.title,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 21,
-                        height: 1.2,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                      ),
+                      cat.name,
+                      overflow: TextOverflow.ellipsis,
+                      style: _serif(color: _tint(ink, 0.7), size: 12.5),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 24),
-                    child: Text(
-                      tod.description,
-                      style: TextStyle(
-                        color: _tint(Colors.white, 0.78),
-                        fontSize: 14,
-                        height: 1.5,
+                  TextButton.icon(
+                    onPressed: () => setState(() => _shuffle++),
+                    style: TextButton.styleFrom(
+                      foregroundColor: _Palette.brass,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                    ),
+                    icon: const Icon(Icons.shuffle_rounded, size: 17),
+                    label: Text(
+                      "Another tip",
+                      style: _serif(
+                        color: _Palette.brass,
+                        size: 13.5,
+                        weight: FontWeight.w700,
+                        italic: true,
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: _tint(Colors.white, 0.10),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(cat.icon, size: 13, color: _Palette.sprout),
-                            const SizedBox(width: 6),
-                            Text(
-                              cat.name,
-                              style: TextStyle(
-                                color: _tint(Colors.white, 0.85),
-                                fontSize: 12,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Spacer(),
-                      TextButton.icon(
-                        onPressed: () => setState(() => _shuffle++),
-                        style: TextButton.styleFrom(
-                          foregroundColor: _Palette.sprout,
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                        ),
-                        icon: const Icon(Icons.shuffle_rounded, size: 18),
-                        label: const Text(
-                          "Another tip",
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                    ],
                   ),
                 ],
               ),
@@ -844,18 +806,13 @@ class _TipsScreenState extends State<TipsScreen> {
     );
   }
 
-  // ───────────── filter chips ─────────────
+  // ───────────── topic filter chips ─────────────
 
   Widget _filterChips(bool isDark, Color ink) {
     final items = <_ChipData>[
-      _ChipData(_filterAll, "All", Icons.apps_rounded, _Palette.leaf, null),
-      _ChipData(
-        _filterSaved,
-        "Saved",
-        Icons.bookmark_rounded,
-        _Palette.harvest,
-        _saved.length,
-      ),
+      _ChipData(_filterAll, "All", Icons.apps_rounded, _Palette.forest, null),
+      _ChipData(_filterSaved, "Saved", Icons.bookmark_border_rounded,
+          _Palette.brass, _saved.length),
       for (var i = 0; i < TipsScreen.categories.length; i++)
         _ChipData(
           i,
@@ -866,8 +823,10 @@ class _TipsScreenState extends State<TipsScreen> {
         ),
     ];
 
+    final baseColor = isDark ? _Palette.darkCard : _Palette.lightCard;
+
     return SizedBox(
-      height: 44,
+      height: 40,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
@@ -877,7 +836,9 @@ class _TipsScreenState extends State<TipsScreen> {
         itemBuilder: (_, i) {
           final d = items[i];
           final selected = _filter == d.id;
-          final baseColor = isDark ? _Palette.darkCard : _Palette.lightCard;
+          // In dark mode the forest chip needs to stay legible
+          final fill =
+              d.id == _filterAll && isDark ? _Palette.leafDark : d.color;
 
           return GestureDetector(
             onTap: () => setState(() => _filter = d.id),
@@ -886,26 +847,23 @@ class _TipsScreenState extends State<TipsScreen> {
               curve: Curves.easeOut,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                color: selected ? d.color : baseColor,
-                borderRadius: BorderRadius.circular(22),
+                color: selected ? fill : baseColor,
+                borderRadius: BorderRadius.circular(3),
                 border: Border.all(
-                  color: selected ? d.color : _tint(ink, 0.10),
+                  color: selected ? fill : _tint(ink, 0.25),
                 ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    d.icon,
-                    size: 17,
-                    color: selected ? Colors.white : d.color,
-                  ),
+                  Icon(d.icon,
+                      size: 16, color: selected ? Colors.white : d.color),
                   const SizedBox(width: 7),
                   Text(
                     d.label,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
+                    style: _serif(
+                      size: 13.5,
+                      weight: FontWeight.w700,
                       color: selected ? Colors.white : ink,
                     ),
                   ),
@@ -918,13 +876,13 @@ class _TipsScreenState extends State<TipsScreen> {
                         color: selected
                             ? _tint(Colors.white, 0.28)
                             : _tint(d.color, 0.2),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(2),
                       ),
                       child: Text(
                         "${d.badge}",
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
+                        style: _serif(
+                          size: 11.5,
+                          weight: FontWeight.w700,
                           color: selected ? Colors.white : ink,
                         ),
                       ),
@@ -942,46 +900,39 @@ class _TipsScreenState extends State<TipsScreen> {
   // ───────────── category section ─────────────
 
   Widget _categorySection(
+    int index,
     TipCategory cat,
     List<TipItem> tips,
     bool isDark,
     Color ink,
   ) {
     final cardColor = isDark ? _Palette.darkCard : _Palette.lightCard;
+    final numeral = index >= 0 && index < _romans.length ? _romans[index] : "";
 
     return Container(
       decoration: BoxDecoration(
         color: cardColor,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: _tint(ink, isDark ? 0.08 : 0.06)),
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: _tint(_Palette.paddy, 0.06),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
-                ),
-              ],
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: _tint(ink, 0.25)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Section header
-          Container(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-            color: _tint(cat.color, isDark ? 0.14 : 0.08),
+          // Chapter heading
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
+                Text(
+                  "$numeral.",
+                  style: _serif(
                     color: cat.color,
-                    borderRadius: BorderRadius.circular(12),
+                    size: 26,
+                    weight: FontWeight.w700,
+                    italic: true,
                   ),
-                  child: Icon(cat.icon, color: Colors.white, size: 21),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -990,11 +941,11 @@ class _TipsScreenState extends State<TipsScreen> {
                     children: [
                       Text(
                         cat.name,
-                        style: TextStyle(
+                        style: _serif(
                           color: ink,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.2,
+                          size: 18,
+                          weight: FontWeight.w700,
+                          height: 1.2,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -1002,26 +953,30 @@ class _TipsScreenState extends State<TipsScreen> {
                         tips.length == cat.tips.length
                             ? "${tips.length} practical tips"
                             : "${tips.length} of ${cat.tips.length} tips",
-                        style:
-                            TextStyle(color: _tint(ink, 0.6), fontSize: 12.5),
+                        style: _serif(
+                          color: _tint(ink, 0.6),
+                          size: 12.5,
+                          italic: true,
+                        ),
                       ),
                     ],
                   ),
                 ),
+                Icon(cat.icon, color: _tint(cat.color, 0.8), size: 24),
               ],
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 2),
+            child: _doubleRule(_tint(cat.color, 0.55)),
+          ),
 
-          // Tips
           for (var i = 0; i < tips.length; i++) ...[
             _tipRow(cat, tips[i], ink),
             if (i != tips.length - 1)
-              Divider(
-                height: 1,
-                thickness: 1,
-                indent: 66,
-                endIndent: 16,
-                color: _tint(ink, 0.07),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: Container(height: 1, color: _tint(ink, 0.10)),
               ),
           ],
         ],
@@ -1035,74 +990,69 @@ class _TipsScreenState extends State<TipsScreen> {
     return InkWell(
       onLongPress: () => _copy(tip),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 6, 14),
+        padding: const EdgeInsets.fromLTRB(18, 14, 6, 14),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 34,
+              height: 34,
               decoration: BoxDecoration(
-                color: _tint(cat.color, 0.13),
-                borderRadius: BorderRadius.circular(11),
+                borderRadius: BorderRadius.circular(3),
+                border: Border.all(color: _tint(cat.color, 0.45)),
               ),
-              child: Icon(tip.icon, size: 19, color: cat.color),
+              child: Icon(tip.icon, size: 18, color: cat.color),
             ),
             const SizedBox(width: 14),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 1),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tip.title,
-                      style: TextStyle(
-                        color: ink,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        height: 1.25,
-                      ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tip.title,
+                    style: _serif(
+                      color: ink,
+                      size: 15.5,
+                      weight: FontWeight.w700,
+                      height: 1.25,
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      tip.description,
-                      style: TextStyle(
-                        color: _tint(ink, 0.68),
-                        fontSize: 13.5,
-                        height: 1.45,
-                      ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    tip.description,
+                    style: _serif(
+                      color: _tint(ink, 0.72),
+                      size: 14,
+                      height: 1.5,
                     ),
-
-                    // small indicator chips for crop-specific tips
-                    if (tip.crops.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: tip.crops.take(2).map((c) {
-                          return Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: _tint(cat.color, 0.10),
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(color: _tint(cat.color, 0.20)),
+                  ),
+                  if (tip.crops.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: tip.crops.take(2).map((c) {
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(2),
+                            border: Border.all(color: _tint(cat.color, 0.5)),
+                          ),
+                          child: Text(
+                            c.toUpperCase(),
+                            style: _serif(
+                              color: cat.color,
+                              size: 10.5,
+                              weight: FontWeight.w700,
+                              spacing: 1.2,
                             ),
-                            child: Text(
-                              c,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 11.5,
-                                color: _tint(ink, 0.85),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
                   ],
-                ),
+                ],
               ),
             ),
             Column(
@@ -1121,7 +1071,7 @@ class _TipsScreenState extends State<TipsScreen> {
                           : Icons.bookmark_border_rounded,
                       key: ValueKey(saved),
                       size: 22,
-                      color: saved ? _Palette.harvest : _tint(ink, 0.4),
+                      color: saved ? _Palette.brass : _tint(ink, 0.4),
                     ),
                   ),
                 ),
@@ -1147,30 +1097,26 @@ class _TipsScreenState extends State<TipsScreen> {
     final cropHint = _crop == TipsScreen.cropAll ? "" : " for $_crop";
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 28, 32, 28),
+      padding: const EdgeInsets.fromLTRB(32, 20, 32, 28),
       child: Column(
         children: [
           Container(
-            width: 76,
-            height: 76,
+            width: 70,
+            height: 70,
             decoration: BoxDecoration(
-              color: _tint(_Palette.leaf, 0.12),
               shape: BoxShape.circle,
+              border: Border.all(color: _Palette.brass, width: 1.5),
             ),
             child: Icon(
               noSaved ? Icons.bookmark_add_outlined : Icons.search_off_rounded,
-              size: 36,
-              color: _Palette.leaf,
+              size: 32,
+              color: _Palette.brass,
             ),
           ),
           const SizedBox(height: 16),
           Text(
             noSaved ? "No saved tips yet" : "No tips found$cropHint",
-            style: TextStyle(
-              color: ink,
-              fontSize: 17,
-              fontWeight: FontWeight.w800,
-            ),
+            style: _serif(color: ink, size: 18, weight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           Text(
@@ -1178,17 +1124,23 @@ class _TipsScreenState extends State<TipsScreen> {
                 ? "Tap the bookmark on any tip to keep it here."
                 : "Try a different word or clear the search.",
             textAlign: TextAlign.center,
-            style:
-                TextStyle(color: _tint(ink, 0.6), fontSize: 13.5, height: 1.4),
+            style: _serif(
+                color: _tint(ink, 0.6), size: 14, italic: true, height: 1.4),
           ),
           if (!noSaved && _query.isNotEmpty) ...[
             const SizedBox(height: 14),
             OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: _Palette.forest,
+                side: const BorderSide(color: _Palette.brass),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(3)),
+              ),
               onPressed: () {
                 _searchCtrl.clear();
                 setState(() => _query = "");
               },
-              child: const Text("Clear search"),
+              child: Text("Clear search", style: _serif(color: ink, size: 14)),
             ),
           ],
         ],
